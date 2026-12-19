@@ -62,9 +62,9 @@ if (-not $FFmpegBin) {
 
 if (-not $FFmpegBin -or -not (Test-Path $FFmpegBin)) {
     throw @"
-FFmpeg not found. Download an FFmpeg 9.0 *shared* build:
+FFmpeg not found. Download an FFmpeg 9.x *shared* build (the app binds the avcodec-63 ABI):
 
-  https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip
+  https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-gpl-shared-9.1.zip
 
 unpack it, and re-run with:  -FFmpegBin <path-to-its-bin-folder>
 "@
@@ -110,18 +110,16 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 $exe = Join-Path $publishDir 'AirServerLite.exe'
 if (-not (Test-Path $exe)) { throw "publish completed but $exe is missing" }
 
+# Only the exe ships: the assets are embedded in it and appsettings.json is optional.
 Copy-Item $exe $dist -Force
-Copy-Item (Join-Path $root 'src\AirServerLite\appsettings.json') $dist -Force
-if (Test-Path (Join-Path $publishDir 'Assets')) {
-    Copy-Item (Join-Path $publishDir 'Assets') $dist -Recurse -Force
-}
+Remove-Item -Recurse -Force $publishDir
 
-$mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+$mb = [math]::Round((Get-Item (Join-Path $dist 'AirServerLite.exe')).Length / 1MB, 1)
 
 Write-Host ""
 Write-Host "=================================================" -ForegroundColor Green
 Write-Host " dist\AirServerLite.exe   ($mb MB)" -ForegroundColor Green
 Write-Host "=================================================" -ForegroundColor Green
 Write-Host ""
-Write-Host "appsettings.json sits next to it and is optional - the exe runs on built-in"
-Write-Host "defaults if it is absent."
+Write-Host "This one file is all anyone needs. To override the built-in defaults, put a copy of"
+Write-Host "src\AirServerLite\appsettings.json next to it."

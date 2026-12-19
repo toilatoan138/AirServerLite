@@ -30,8 +30,8 @@ public static class FFmpegLoader
             if (path is null)
             {
                 LoadError =
-                    "FFmpeg shared libraries not found. Download an FFmpeg 9.0 *shared* build " +
-                    "(BtbN/FFmpeg-Builds, ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip) and put its " +
+                    "FFmpeg shared libraries not found. Download an FFmpeg 9.x *shared* build " +
+                    "(FFmpeg-Builds/FFmpeg-Builds, ffmpeg-n9.1-latest-win64-gpl-shared-9.1.zip) and put its " +
                     "bin/*.dll into '" + AppSettings.ResolvePath(configuredPath) + "'.";
                 Log.Error(Tag, LoadError);
                 return false;

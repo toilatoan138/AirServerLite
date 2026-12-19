@@ -13,11 +13,15 @@ $root = Split-Path -Parent $here
 $ref  = Join-Path $here 'reference'
 $build = Join-Path $here 'build'
 
+# Pinned: UxPlay's development branch has since reworked fairplay_playfair.c to need OpenSSL
+# and extra sources, which neither this script nor playfair_shim.c handles.
+$uxplayTag = 'v1.73.7'
+
 # ---------------------------------------------------------------- reference sources
 
 if (-not (Test-Path (Join-Path $ref 'lib/fairplay_playfair.c'))) {
-    Write-Host "Reference sources missing - cloning UxPlay..." -ForegroundColor Cyan
-    git clone --depth 1 https://github.com/FDH2/UxPlay.git $ref
+    Write-Host "Reference sources missing - cloning UxPlay $uxplayTag..." -ForegroundColor Cyan
+    git clone --depth 1 --branch $uxplayTag https://github.com/FDH2/UxPlay.git $ref
 }
 if (-not (Test-Path (Join-Path $ref 'lib/fairplay_playfair.c'))) {
     throw "Could not find lib/fairplay_playfair.c under $ref"
@@ -43,7 +47,7 @@ function Find-Gcc {
     $c = Get-Command gcc -ErrorAction SilentlyContinue
     if ($c) { return $c.Source }
     foreach ($p in @(
-        (Join-Path $env:MINGW_ROOT 'bin\gcc.exe'),
+        "$env:MINGW_ROOT\bin\gcc.exe",
         "$root\tools\w64devkit\bin\gcc.exe",
         "F:\w64devkit\bin\gcc.exe",
         "C:\msys64\mingw64\bin\gcc.exe",
